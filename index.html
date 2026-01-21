@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stream Platinum | ستريم بلاتينيوم</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --main: #9b59b6; --gold: #f1c40f; --bg: #050505; --card: #121212; }
+        body { background: var(--bg); color: white; font-family: 'Cairo', sans-serif; margin: 0; overflow-x: hidden; }
+        
+        /* Navbar */
+        header { background: rgba(0,0,0,0.95); border-bottom: 1px solid #222; position: fixed; width: 100%; z-index: 1000; }
+        .nav-container { display: flex; align-items: center; justify-content: space-between; padding: 10px 4%; }
+        .logo { color: var(--main); font-size: 28px; font-weight: 800; text-decoration: none; text-shadow: 0 0 10px var(--main); cursor: pointer; }
+        .menu { display: flex; gap: 20px; list-style: none; margin: 0; padding: 0; }
+        .menu li { position: relative; cursor: pointer; font-weight: 600; transition: 0.3s; }
+        .menu li:hover { color: var(--gold); }
+        .menu li ul { display: none; position: absolute; background: #111; top: 30px; right: 0; padding: 10px; border: 1px solid var(--main); border-radius: 5px; min-width: 150px; }
+        .menu li:hover ul { display: block; }
+        .menu li ul li { padding: 8px; font-size: 14px; border-bottom: 1px solid #222; }
+        .search-box { background: #1a1a1a; border: 1px solid #333; color: white; padding: 8px 15px; border-radius: 5px; outline: none; width: 200px; }
+
+        /* Hero */
+        .hero { height: 70vh; background: linear-gradient(to top, var(--bg), transparent 30%), linear-gradient(to right, rgba(0,0,0,0.8), transparent), url('https://image.tmdb.org/t/p/original/mBaXZ95O2vS7S3v6JhYBnUK5xwb.jpg') center/cover; display: flex; align-items: center; padding: 0 5%; }
+        .hero-info h1 { font-size: 60px; margin: 0; color: #fff; }
+        .hero-info span { color: var(--gold); }
+
+        /* Content Rows */
+        .section-header { padding: 30px 5% 0; display: flex; align-items: center; gap: 10px; }
+        .section-header .dot { height: 10px; width: 10px; background: var(--main); border-radius: 50%; box-shadow: 0 0 10px var(--main); }
+        .section-header h2 { font-size: 24px; margin: 0; }
+        .movie-row { display: flex; overflow-x: auto; padding: 20px 5%; gap: 18px; scrollbar-width: none; min-height: 300px; }
+        .movie-row::-webkit-scrollbar { display: none; }
+        
+        /* Cards */
+        .card { min-width: 190px; height: 285px; background: var(--card); border-radius: 12px; overflow: hidden; transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; position: relative; border: 1px solid #222; }
+        .card:hover { transform: scale(1.1) translateY(-10px); z-index: 50; border-color: var(--main); box-shadow: 0 10px 30px rgba(155, 89, 182, 0.4); }
+        .card img { width: 100%; height: 100%; object-fit: cover; }
+        .card-label { position: absolute; top: 10px; left: 10px; background: var(--main); font-size: 10px; padding: 2px 8px; border-radius: 3px; }
+        .card-title { position: absolute; bottom: 0; background: linear-gradient(transparent, black); width: 100%; padding: 15px 10px; font-size: 13px; text-align: center; font-weight: 600; }
+
+        /* Details Modal */
+        #details-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1500; justify-content: center; align-items: center; backdrop-filter: blur(8px); }
+        .details-content { background: #111; width: 90%; max-width: 850px; border-radius: 20px; display: flex; overflow: hidden; border: 1px solid var(--main); position: relative; }
+        .details-img { width: 320px; height: 480px; object-fit: cover; }
+        .details-body { padding: 40px; flex: 1; }
+        .play-now-btn { background: var(--main); color: white; border: none; padding: 15px 40px; border-radius: 50px; font-size: 20px; cursor: pointer; font-weight: bold; margin-top: 30px; transition: 0.3s; }
+        .play-now-btn:hover { background: var(--gold); color: black; }
+
+        /* Player */
+        #modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 2000; }
+        .close { position: fixed; top: 25px; right: 25px; background: var(--main); border: none; color: white; padding: 10px 20px; border-radius: 50px; cursor: pointer; font-weight: bold; z-index: 2101; }
+        iframe { width: 100%; height: 100%; border: none; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="nav-container">
+        <a href="#" class="logo" onclick="location.reload()">STREAM<span>+</span></a>
+        <ul class="menu">
+            <li onclick="location.reload()">الرئيسية</li>
+            <li>الأفلام
+                <ul>
+                    <li onclick="loadCategory('arabic-movies')">أفلام عربية</li>
+                    <li onclick="loadCategory('movies')">أفلام أجنبية</li>
+                    <li onclick="loadCategory('anime-movies')">أفلام أنمي</li>
+                </ul>
+            </li>
+            <li>المسلسلات
+                <ul>
+                    <li onclick="loadCategory('arabic-series')">مسلسلات عربية</li>
+                    <li onclick="loadCategory('series')">مسلسلات أجنبية</li>
+                    <li onclick="loadCategory('turkish-series')">مسلسلات تركية</li>
+                </ul>
+            </li>
+            <li onclick="loadCategory('anime')">أنمي</li>
+        </ul>
+        <input type="text" class="search-box" placeholder="بحث..." onkeyup="doSearch(this.value)">
+    </div>
+</header>
+
+<div class="hero">
+    <div class="hero-info">
+        <h1>شاهد <span>بمتعة</span></h1>
+        <p>أكبر مكتبة أفلام ومسلسلات بجودة 4K حصرية لك.</p>
+    </div>
+</div>
+
+<div id="content-area">
+    <div class="section-header"><div class="dot"></div><h2 id="main-title">✨ المضاف حديثاً</h2></div>
+    <div class="movie-row" id="row-new"></div>
+
+    <div class="section-header"><div class="dot"></div><h2>🎬 مقترحات لك</h2></div>
+    <div class="movie-row" id="row-movies"></div>
+</div>
+
+<div id="details-modal">
+    <div class="details-content">
+        <button onclick="closeDetails()" style="position:absolute; top:20px; left:20px; background:var(--main); border:none; color:white; padding:8px 15px; border-radius:5px; cursor:pointer;">إغلاق X</button>
+        <img id="det-img" class="details-img" src="">
+        <div class="details-body">
+            <h1 id="det-title" style="color:var(--gold); margin-top:0;"></h1>
+            <p style="line-height:1.8; font-size:17px;">استمتع بمشاهدة هذا العمل الآن بأعلى جودة متوفرة. نوفر لك سيرفرات سريعة تدعم المشاهدة والتحميل المباشر بدون إعلانات منبثقة مزعجة.</p>
+            <button id="det-play-btn" class="play-now-btn">▶ مشاهدة الآن</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal">
+    <button class="close" onclick="stop()">إغلاق المشاهدة X</button>
+    <iframe id="player" src="" allowfullscreen sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
+</div>
+
+<script>
+    const API = 'http://localhost:3000/api';
+
+    // تحميل المحتوى الرئيسي
+    async function loadInitial() {
+        try {
+            const r = await fetch(`${API}/movies`);
+            const items = await r.json();
+            const rowNew = document.getElementById('row-new');
+            const rowMovies = document.getElementById('row-movies');
+            
+            items.forEach((item, i) => {
+                const card = createCard(item);
+                if(i < 12) rowNew.appendChild(card);
+                else rowMovies.appendChild(card);
+            });
+        } catch(e) { console.log("السيرفر متوقف"); }
+    }
+
+    // تحميل قسم محدد
+    async function loadCategory(catName) {
+        const rowNew = document.getElementById('row-new');
+        const mainTitle = document.getElementById('main-title');
+        rowNew.innerHTML = '<p style="padding:20px;">جاري جلب الأفلام...</p>';
+        mainTitle.innerText = "قسم: " + catName;
+        
+        try {
+            const r = await fetch(`${API}/category/${catName}`);
+            const data = await r.json();
+            rowNew.innerHTML = '';
+            data.forEach(item => rowNew.appendChild(createCard(item)));
+            window.scrollTo({top: 500, behavior: 'smooth'});
+        } catch(e) { alert("خطأ في الاتصال"); }
+    }
+
+    function createCard(item) {
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `<div class="card-label">4K</div><img src="${item.poster}"><div class="card-title">${item.title}</div>`;
+        div.onclick = () => openDetails(item);
+        return div;
+    }
+
+    function openDetails(item) {
+        document.getElementById('det-title').innerText = item.title;
+        document.getElementById('det-img').src = item.poster;
+        document.getElementById('det-play-btn').onclick = () => play(item.id);
+        document.getElementById('details-modal').style.display = 'flex';
+    }
+
+    function closeDetails() { document.getElementById('details-modal').style.display = 'none'; }
+
+    async function play(id) {
+        closeDetails();
+        const r = await fetch(`${API}/watch/${id}`);
+        const d = await r.json();
+        if(d.streamUrl) {
+            document.getElementById('player').src = d.streamUrl;
+            document.getElementById('modal').style.display = 'block';
+        }
+    }
+
+    function stop() {
+        document.getElementById('modal').style.display = 'none';
+        document.getElementById('player').src = '';
+    }
+
+    function doSearch(q) {
+        document.querySelectorAll('.card').forEach(c => {
+            c.style.display = c.innerText.toLowerCase().includes(q.toLowerCase()) ? 'block' : 'none';
+        });
+    }
+
+    loadInitial();
+</script>
+</body>
+</html>
